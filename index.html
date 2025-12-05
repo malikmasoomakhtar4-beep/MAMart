@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MA MART — Pro Store</title>
+<style>
+:root{
+  --bg:#f7f7fb; --card:#ffffff; --primary:#131921; --accent:#ff9900; --muted:#6b7280;
+}
+*{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+body{margin:0;background:var(--bg);color:#111}
+
+/* HEADER */
+.header{background:var(--primary); color:#fff; padding:12px 20px; display:flex; gap:12px; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50;}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800}
+.logo .mark{background:var(--accent);color:#111;padding:8px;border-radius:6px;font-weight:900}
+.searchbar{flex:1;max-width:700px;display:flex;align-items:center;gap:8px;margin:0 12px}
+.searchbar input{flex:1;padding:10px 12px;border-radius:8px;border:0;outline:none}
+.icon-btn{background:transparent;border:0;color:#fff;font-weight:700;cursor:pointer;padding:8px 10px;border-radius:8px}
+.top-actions{display:flex;gap:8px;align-items:center}
+
+/* SLIDER */
+.slider{margin:18px auto;max-width:1200px;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(2,6,23,0.08)}
+.slides{display:flex;transition:margin .6s ease}
+
+/* LAYOUT */
+.container{max-width:1200px;margin:18px auto;padding:0 16px}
+.main-grid{display:grid;grid-template-columns:250px 1fr;gap:18px}
+
+/* SIDEBAR */
+.sidebar{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 8px 24px rgba(2,6,23,0.06)}
+.category{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cat-btn{padding:8px;border-radius:8px;border:1px solid #eee;background:transparent;cursor:pointer;text-align:left}
+
+/* PRODUCTS */
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 14px 40px rgba(12,12,20,0.06);transition:transform .18s}
+.card:hover{transform:translateY(-6px)}
+.card img{width:100%;height:200px;object-fit:cover;background:#f2f2f2}
+.info{padding:12px}
+.title{font-weight:700;margin:0 0 6px;font-size:15px}
+.meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-bottom:8px}
+.price{font-size:18px;color:#0f172a;font-weight:800}
+.actions{display:flex;gap:8px;margin-top:8px}
+.btn{flex:1;padding:10px;border-radius:8px;border:0;cursor:pointer;font-weight:800}
+.add-btn{background:#ffffff;border:1px solid #ddd}
+.buy-btn{background:var(--accent);color:#111}
+
+/* RATING */
+.stars{color:#f59e0b}
+
+/* CART floating */
+.cart-box{position:fixed;right:18px;bottom:18px;width:320px;background:var(--card);padding:12px;border-radius:12px;box-shadow:0 18px 50px rgba(2,6,23,0.12)}
+.cart-box h4{margin:0 0 8px}
+
+/* PRODUCT MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:90}
+.modal-card{background:var(--card);width:100%;max-width:920px;border-radius:12px;overflow:hidden;display:flex;gap:12px;box-shadow:0 30px 80px rgba(2,6,23,0.2)}
+.modal-left{flex:1;padding:14px}
+.modal-left img{width:100%;height:440px;object-fit:cover}
+.modal-left .gallery{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+.modal-left .gallery img{width:60px;height:60px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent}
+.modal-left .gallery img.active{border-color:var(--accent)}
+
+.modal-right{width:340px;padding:18px;display:flex;flex-direction:column;gap:10px}
+
+/* ADMIN PANEL */
+.admin-panel{position:fixed;left:18px;top:80px;bottom:18px;width:420px;background:var(--card);padding:14px;border-radius:12px;box-shadow:0 20px 60px rgba(2,6,23,0.12);overflow:auto;display:none;z-index:100}
+.input,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #e6e6e6;margin:6px 0}
+.small{font-size:13px;color:var(--muted)}
+
+/* RESPONSIVE */
+@media(max-width:980px){
+  .main-grid{grid-template-columns:1fr; }
+  .sidebar{order:2}
+  .cart-box{right:10px;left:10px;width:auto}
+  .modal-card{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo"><div class="mark">MA</div><div style="margin-left:8px">MA MART</div></div>
+  <div class="searchbar">
+    <input id="searchInput" placeholder="Search products, model, brand..." oninput="renderProducts()" />
+    <button class="icon-btn" onclick="openAdminPrompt()">Admin</button>
+    <button class="icon-btn" onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" onclick="goHome()">Home</button>
+  </div>
+</div>
+
+<!-- SLIDER -->
+<div style="max-width:1200px;margin:18px auto;padding:0 16px">
+  <div class="slider" id="sliderWrap">
+    <div class="slides" id="slidesRow"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+  <div class="main-grid">
+    <aside class="sidebar">
+      <h3>Categories</h3>
+      <div class="category" id="categoryList"></div>
+      <hr style="margin:12px 0">
+      <h4>Filters</h4>
+      <div class="small">Max Price</div>
+      <input id="maxPrice" class="input" type="number" placeholder="e.g. 5000" oninput="renderProducts()">
+      <div style="margin-top:8px" class="small">Minimum Rating</div>
+      <select id="minRating" class="input" onchange="renderProducts()">
+        <option value="0">Any</option>
+        <option value="4">4+</option>
+        <option value="4.5">4.5+</option>
+      </select>
+      <hr style="margin:12px 0">
+      <button onclick="clearFilters()" class="btn buy-btn">Clear Filters</button>
+    </aside>
+
+    <main>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h2>Featured Products</h2>
+        <div class="small">Showing <span id="shownCount">0</span></div>
+      </div>
+      <section class="products" id="productGrid"></section>
+    </main>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart-box" id="cartBox">
+  <h4>Cart</h4>
+  <div id="cartItems"><small class="small">Cart is empty</small></div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="btn add-btn" onclick="clearCart()">Clear</button>
+    <button class="btn buy-btn" onclick="checkout()">Checkout</button>
+  </div>
+  <div style="margin-top:10px" class="small">Payment: EasyPaisa / JazzCash numbers set in Admin.</div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal" id="productModal">
+  <div class="modal-card">
+    <div class="modal-left">
+      <img id="modalImage" src="">
+      <div class="gallery" id="modalGallery"></div>
+    </div>
+    <div class="modal-right">
+      <h3 id="modalTitle"></h3>
+      <div class="stars" id="modalStars"></div>
+      <div style="font-size:18px;font-weight:800" id="modalPrice"></div>
+      <p id="modalDesc" class="small"></p>
+      <div style="display:flex;gap:8px">
+        <button class="btn add-btn" onclick="modalAddToCart()">Add to cart</button>
+        <button class="btn buy-btn" onclick="modalBuyNow()">Buy now</button>
+      </div>
+      <div style="margin-top:12px"><small class="small">SKU: <span id="modalSku"></span></small></div>
+      <div style="margin-top:12px"><button onclick="closeModal()" class="btn">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="adminPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h3>Admin Dashboard</h3>
+    <div><button onclick="closeAdmin()" class="btn">Close</button></div>
+  </div>
+  <hr>
+  <h4>Store Settings</h4>
+  <input id="storeName" class="input" placeholder="Store name">
+  <input id="storePhone" class="input" placeholder="WhatsApp number">
+  <input id="paymentNumber" class="input" placeholder="EasyPaisa / JazzCash">
+
+  <h4 style="margin-top:8px">Slider / Banner Images</h4>
+  <input type="file" id="sliderUpload" accept="image/*" multiple />
+  <button class="btn" onclick="addSliderImage()">Upload Slide(s)</button>
+  <div id="slidesAdmin" class="small"></div>
+
+  <h4 style="margin-top:8px">Add Product</h4>
+  <input id="pName" class="input" placeholder="Product name">
+  <textarea id="pDesc" class="input" placeholder="Short description"></textarea>
+  <input id="pPrice" class="input" placeholder="Price (numeric)">
+  <input id="pRating" class="input" placeholder="Rating (e.g. 4.5)">
+  <input type="file" id="pImage" accept="image/*" multiple />
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <button class="btn" onclick="adminAddProduct()">Add Product</button>
+    <button class="btn" onclick="exportData()">Backup</button>
+  </div>
+
+  <hr>
+  <h4>Products (Manage)</h4>
+  <div id="adminProductsList" class="small"></div>
+
+  <hr>
+  <h4>Orders</h4>
+  <div id="adminOrdersList" class="small"></div>
+
+  <hr>
+  <div style="display:flex;gap:8px">
+    <button class="btn" onclick="logoutAdmin()">Logout</button>
+    <button class="btn" onclick="importData()">Import Data</button>
+  </div>
+</div>
+
+<!-- SCRIPT -->
+<script>
+const STORAGE_KEY = 'mamart_multi_v1'
+const DEFAULT_ADMIN = {user:'admin',pass:'Masoom123'}
+let STATE = {settings:{storeName:'MA MART',storePhone:'923409081286',paymentNumber:'03409081286'},slides:[],products:[],orders:[],cart:[]}
+
+function saveState(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(STATE))}
+function loadState(){ const d=localStorage.getItem(STORAGE_KEY); if(d){ STATE=JSON.parse(d)}else{seedDemo(); saveState()}}
+function uid(){return 'p'+Math.random().toString(36).slice(2,9)}
+function seedDemo(){
+  STATE.slides=['https://images.unsplash.com/photo-1607082349566-1870e6c43c9a?w=1400&q=80']
+  STATE.products=[{id:uid(),title:'Smart Watch',desc:'Stylish smart watch',price:2499,rating:5,sku:'SW-001',images:['https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80','https://images.unsplash.com/photo-1585386959984-a41552257d6f?w=800&q=80'] }]
+}
+
+function renderSlides(){const row=document.getElementById('slidesRow');row.innerHTML='';STATE.slides.forEach(src=>{const img=document.createElement('img');img.src=src;img.style.width='100%';row.appendChild(img)});startSlider()}
+let sliderIndex=0,sliderTimer=null
+function startSlider(){const row=document.getElementById('slidesRow');if(sliderTimer) clearInterval(sliderTimer);sliderTimer=setInterval(()=>{const count=STATE.slides.length||1;sliderIndex=(sliderIndex+1)%count;row.style.marginLeft=`-${sliderIndex*100}%`},4000)}
+
+function renderProducts(){
+  const grid=document.getElementById('productGrid');grid.innerHTML=''
+  const q=(document.getElementById('searchInput').value||'').toLowerCase()
+  const maxP=Number(document.getElementById('maxPrice').value||9999999)
+  const minR=Number(document.getElementById('minRating').value||0)
+  let shown=0
+  STATE.products.filter(p=>{
+    if(q && !(p.title.toLowerCase().includes(q) || (p.desc||'').toLowerCase().includes(q))) return false
+    if(p.price>maxP) return false
+    if(p.rating<minR) return false
+    return true
+  }).forEach(p=>{
+    shown++
+    const card=document.createElement('div');card.className='card'
+    card.innerHTML=`<img src="${p.images[0]}"><div class="info"><div class="title">${p.title}</div>
+    <div class="meta"><div class="stars">${renderStars(p.rating)}</div><div style="margin-left:auto;color:var(--muted);font-weight:700">SKU: ${p.sku||'—'}</div></div>
+    <div class="price">Rs ${p.price}</div><div class="actions">
+    <button class="btn add-btn" onclick="addToCart('${p.id}')">Add to Cart</button>
+    <button class="btn buy-btn" onclick="openProductModal('${p.id}')">Buy / View</button></div></div>`
+    grid.appendChild(card)
+  })
+  document.getElementById('shownCount').innerText=shown
+  renderAdminProducts()
+}
+
+function renderStars(r){const full=Math.floor(r);const half=(r-full)>=0.5;let out='';for(let i=0;i<full;i++) out+='★';if(half) out+='☆';while(out.length<5) out+='☆';return `<span class="stars">${out}</span> <span style="color:var(--muted);font-weight:700;margin-left:6px">(${r})</span>`}
+
+/* PRODUCT MODAL */
+let currentModalProduct=null
+function openProductModal(pid){
+  const p=STATE.products.find(x=>x.id==pid);if(!p) return
+  currentModalProduct=p
+  const imgEl=document.getElementById('modalImage')
+  imgEl.src=p.images[0]
+  const gallery=document.getElementById('modalGallery')
+  gallery.innerHTML=''
+  p.images.forEach((src,idx)=>{
+    const thumb=document.createElement('img');thumb.src=src
+    if(idx===0) thumb.classList.add('active')
+    thumb.onclick=()=>{imgEl.src=src; gallery.querySelectorAll('img').forEach(i=>i.classList.remove('active')); thumb.classList.add('active')}
+    gallery.appendChild(thumb)
+  })
+  document.getElementById('modalTitle').innerText=p.title
+  document.getElementById('modalPrice').innerText='Rs '+p.price
+  document.getElementById('modalDesc').innerText=p.desc||''
+  document.getElementById('modalStars').innerHTML=renderStars(p.rating)
+  document.getElementById('modalSku').innerText=p.sku||'—'
+  document.getElementById('productModal').style.display='flex'
+}
+function closeModal(){document.getElementById('productModal').style.display='none'}
+function modalAddToCart(){if(!currentModalProduct) return; addToCart(currentModalProduct.id);closeModal()}
+function modalBuyNow(){if(!currentModalProduct) return; STATE.cart.push({id:currentModalProduct.id,title:currentModalProduct.title,price:currentModalProduct.price}); checkout();closeModal()}
+
+/* CART */
+function addToCart(pid){const p=STATE.products.find(x=>x.id===pid);if(!p) return;STATE.cart.push({id:p.id,title:p.title,price:p.price});renderCart();saveState()}
+function renderCart(){const box=document.getElementById('cartItems');box.innerHTML='';if(!STATE.cart.length){box.innerHTML='<small class="small">Cart is empty</small>';document.getElementById('cartCount').innerText=0;return}
+STATE.cart.forEach((c,i)=>{const div=document.createElement('div');div.style.display='flex';div.style.justifyContent='space-between';div.style.marginBottom='4px';div.innerHTML=`<span>${c.title}</span> <span>Rs ${c.price} <button onclick="removeFromCart(${i})">x</button></span>`;box.appendChild(div)})
+document.getElementById('cartCount').innerText=STATE.cart.length}
+function removeFromCart(idx){STATE.cart.splice(idx,1);renderCart();saveState()}
+function clearCart(){STATE.cart=[];renderCart();saveState()}
+function openCart(){document.getElementById('cartBox').style.display='block'}
+function checkout(){if(!STATE.cart.length){alert('Cart is empty'); return}const phone=STATE.settings.storePhone||'03409081286';let msg='Hi, I want to order:%0A';STATE.cart.forEach(c=>{msg+=`${c.title} - Rs ${c.price}%0A`});const url=`https://wa.me/${phone}?text=${msg}`;window.open(url,'_blank');clearCart()}
+
+/* ADMIN PANEL */
+function openAdminPrompt(){let u=prompt('Username'),p=prompt('Password');if(u===DEFAULT_ADMIN.user && p===DEFAULT_ADMIN.pass) openAdmin(); else alert('Invalid') }
+function openAdmin(){document.getElementById('adminPanel').style.display='block'}
+function closeAdmin(){document.getElementById('adminPanel').style.display='none'}
+function logoutAdmin(){document.getElementById('adminPanel').style.display='none'}
+function adminAddProduct(){
+  const name=document.getElementById('pName').value, desc=document.getElementById('pDesc').value, price=Number(document.getElementById('pPrice').value), rating=Number(document.getElementById('pRating').value)
+  const files=document.getElementById('pImage').files
+  if(!name || !price || !files.length){alert('Name, Price & Image required'); return}
+  const images=[]
+  Array.from(files).forEach(f=>{
+    const reader=new FileReader(); reader.onload=e=>{images.push(e.target.result); if(images.length===files.length){STATE.products.push({id:uid(),title:name,desc,price,rating,sku:'SKU'+Math.floor(Math.random()*9999),images}); saveState(); renderProducts() }}; reader.readAsDataURL(f)
+  })
+}
+function renderAdminProducts(){const list=document.getElementById('adminProductsList');list.innerHTML='';STATE.products.forEach(p=>{const div=document.createElement('div');div.innerHTML=`${p.title} - Rs ${p.price} <button onclick="removeProduct('${p.id}')">Delete</button>`;list.appendChild(div)})}
+function removeProduct(pid){STATE.products=STATE.products.filter(p=>p.id!==pid);renderProducts();saveState()}
+
+/* SLIDER UPLOAD */
+function addSliderImage(){
+  const files=document.getElementById('sliderUpload').files
+  if(!files.length){alert('Select image(s)'); return}
+  Array.from(files).forEach(f=>{
+    const reader=new FileReader(); reader.onload=e=>{STATE.slides.push(e.target.result); saveState(); renderSlides()} ; reader.readAsDataURL(f)
+  })
+}
+
+/* SETTINGS */
+function goHome(){document.getElementById('searchInput').value='';renderProducts();}
+
+/* FILTERS */
+function clearFilters(){document.getElementById('searchInput').value='';document.getElementById('maxPrice').value='';document.getElementById('minRating').value=0;renderProducts()}
+
+/* IMPORT / EXPORT */
+function exportData(){const blob=new Blob([JSON.stringify(STATE)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mamart_backup.json';a.click()}
+function importData(){const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='.json';fileInput.onchange=e=>{const f=e.target.files[0];const reader=new FileReader();reader.onload=ee=>{STATE=JSON.parse(ee.target.result);saveState();renderProducts();renderSlides()};reader.readAsText(f)};fileInput.click()}
+
+/* INIT */
+loadState(); renderSlides(); renderProducts(); renderCart();
+
+</script>
+</body>
+</html>
